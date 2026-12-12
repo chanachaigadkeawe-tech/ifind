@@ -13,7 +13,9 @@ const { UPLOAD_DIR } = require('./lib/upload');
 const app = express();
 const isProd = process.env.NODE_ENV === 'production' || process.env.COOKIE_SECURE === '1';
 
-if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+
+// หลัง proxy ของ Render/คลาวด์ ต้องเชื่อ X-Forwarded-Proto ไม่งั้น cookie แบบ secure จะไม่ถูกตั้ง (ทำให้ฟอร์มขึ้น 403)
+if (process.env.TRUST_PROXY === '1' || isProd) app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -44,7 +46,9 @@ app.use(
     maxAge: 7 * 24 * 3600 * 1000,
     httpOnly: true,
     sameSite: 'lax',
-    secure: isProd,
+    // ไม่บังคับ flag Secure: cookie-session จะ "เงียบ" ไม่ตั้งคุกกี้เลยถ้าตรวจไม่เจอว่าเป็น HTTPS ผ่าน proxy (ทำให้ฟอร์มขึ้น 403)
+    // Render ให้บริการผ่าน HTTPS เท่านั้นอยู่แล้ว
+    secure: process.env.COOKIE_SECURE_STRICT === '1',
   })
 );
 
