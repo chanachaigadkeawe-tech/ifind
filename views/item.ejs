@@ -1,0 +1,66 @@
+<% const loc = parseLocation(post.location_note); const statusLabel = { PENDING: 'รอตรวจสอบ', APPROVED: 'อนุมัติแล้ว', REJECTED: 'ถูกปฏิเสธ' }; %>
+<%- include('partials/head', { title: post.title }) %>
+<a class="back" href="/">← กลับหน้าแรก</a>
+<article class="detail">
+  <div class="gallery">
+    <% if (images.length) { %>
+      <a class="g-main" href="<%= images[0].image_url %>" target="_blank" rel="noopener"><img src="<%= images[0].image_url %>" alt="<%= post.title %>"></a>
+      <% if (images.length > 1) { %><div class="g-thumbs">
+        <% images.slice(1).forEach(function (im) { %><a href="<%= im.image_url %>" target="_blank" rel="noopener"><img src="<%= im.image_url %>" alt="รูปเพิ่มเติมของ <%= post.title %>"></a><% }) %>
+      </div><% } %>
+    <% } else { %>
+      <div class="g-main g-none"><img src="/img/no-image.svg" alt="ไม่มีรูปภาพ"><span>ผู้ลงประกาศไม่ได้แนบรูป</span></div>
+    <% } %>
+  </div>
+
+  <div class="info">
+    <div class="tags">
+      <span class="tag tag-inline tag-<%= post.post_type.toLowerCase() %>"><%= post.post_type === 'FOUND' ? 'พบของ' : 'ของหาย' %></span>
+      <span class="tag tag-inline <%= post.status === 'OPEN' ? 'tag-open' : 'tag-done' %>"><%= post.status === 'OPEN' ? 'ยังเปิดอยู่' : 'ปิดแล้ว' %></span>
+    </div>
+    <h1><%= post.title %></h1>
+    <dl class="facts">
+      <div><dt>หมวดหมู่</dt><dd><%= post.category_name %></dd></div>
+      <div><dt>อาคาร</dt><dd><%= loc.code ? loc.code + ' ' + loc.name : loc.name %></dd></div>
+      <% if (loc.detail) { %><div><dt>บริเวณ</dt><dd><%= loc.detail %></dd></div><% } %>
+      <div><dt>วันที่ประกาศ</dt><dd><%= fmt(post.created_at) %></dd></div>
+    </dl>
+    <h2 class="h-sm">รายละเอียดเพิ่มเติม</h2>
+    <p class="desc"><%= post.description || 'ไม่มีรายละเอียดเพิ่มเติม' %></p>
+
+    <% if (isOwner) { %>
+      <section class="panel">
+        <h2 class="h-sm">คำขอที่ได้รับ (<%= claims.length %>)</h2>
+        <% if (!claims.length) { %><p class="muted">ยังไม่มีใครส่งคำขอ</p><% } else { %>
+        <ul class="list">
+          <% claims.forEach(function (c) { %>
+          <li><a class="row-link" href="/claims/<%= c.claim_id %>"><span><strong><%= c.first_name %> <%= c.last_name %></strong><small><%= fmt(c.claimed_at) %></small></span><span class="pill pill-<%= c.claim_status.toLowerCase() %>"><%= statusLabel[c.claim_status] %></span></a></li>
+          <% }) %>
+        </ul><% } %>
+      </section>
+    <% } else if (post.status !== 'OPEN') { %>
+      <div class="notice">ประกาศนี้ปิดแล้ว ไม่รับคำขอเพิ่ม</div>
+      <% if (myClaim) { %><a class="btn btn-ghost" href="/claims/<%= myClaim.claim_id %>">ดูคำขอของฉัน</a><% } %>
+    <% } else if (!me) { %>
+      <a class="btn btn-block" href="/login?next=<%= encodeURIComponent('/posts/' + post.post_id) %>">เข้าสู่ระบบเพื่อส่งคำขอ</a>
+    <% } else { %>
+      <% if (myClaim && myClaim.claim_status === 'PENDING') { %>
+        <div class="notice">คุณส่งคำขอแล้ว กำลังรอเจ้าของประกาศตรวจสอบ</div>
+        <a class="btn btn-ghost" href="/claims/<%= myClaim.claim_id %>">ดูคำขอของฉัน</a>
+      <% } else { %>
+        <details class="panel claim-form" id="claim-form" <%= myClaim ? '' : '' %>>
+          <summary class="btn btn-block"><%= post.post_type === 'FOUND' ? 'นี่คือของฉัน — ส่งคำขอรับของ' : 'ฉันเจอของชิ้นนี้ — ส่งข้อมูลให้เจ้าของ' %></summary>
+          <form method="post" action="/posts/<%= post.post_id %>/claims" class="form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="field"><span><%= post.post_type === 'FOUND' ? 'รายละเอียดที่ยืนยันว่าเป็นเจ้าของ' : 'รายละเอียดที่เจอ (เจอที่ไหน เมื่อไร สภาพเป็นอย่างไร)' %></span>
+              <textarea name="proof_detail" rows="4" maxlength="2000" required placeholder="<%= post.post_type === 'FOUND' ? 'เช่น ตำหนิ ของที่อยู่ข้างใน สติ๊กเกอร์ที่ติดไว้' : '' %>"></textarea></label>
+            <p class="hint">ข้อมูลติดต่อของคุณจะยังไม่ถูกเปิดเผย จนกว่าเจ้าของประกาศกดตรวจสอบเพิ่มเติม</p>
+            <button class="btn btn-block" type="submit">ส่งคำขอ</button>
+          </form>
+        </details>
+        <% if (myClaim) { %><p class="muted">คำขอก่อนหน้าของคุณ: <%= statusLabel[myClaim.claim_status] %> · <a href="/claims/<%= myClaim.claim_id %>">ดูรายละเอียด</a></p><% } %>
+      <% } %>
+    <% } %>
+  </div>
+</article>
+<%- include('partials/foot') %>

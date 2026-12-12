@@ -1,0 +1,15 @@
+<%- include('partials/head', { title: 'โปรไฟล์ของฉัน' }) %>
+<section class="profile">
+  <span class="avatar avatar-lg"><%= initial(me.first_name) %></span>
+  <h1><%= me.first_name %> <%= me.last_name %></h1>
+  <p class="muted"><%= me.email %></p>
+  <span class="pill pill-approved">สมาชิก iFind · มจธ.</span>
+  <nav class="menu-list" aria-label="เมนูโปรไฟล์">
+    <a href="/settings">แก้ไขข้อมูลส่วนตัว</a>
+    <a href="/my">ประกาศของฉัน</a>
+    <a href="/my/claims">ประวัติคำขอของฉัน</a>
+    <a href="/settings#notify">ตั้งค่า</a>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="menu-danger">ออกจากระบบ</button></form>
+  </nav>
+</section>
+<%- include('partials/foot', { fab: false }) %>

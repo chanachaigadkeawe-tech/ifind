@@ -1,0 +1,25 @@
+<%- include('partials/head', { title: 'ประกาศของฉัน' }) %>
+<div class="page-head"><h1>ประกาศของฉัน</h1></div>
+<div class="stats">
+  <div><strong><%= stats.total %></strong><span>ทั้งหมด</span></div>
+  <div><strong><%= stats.open_n %></strong><span>ยังเปิดอยู่</span></div>
+  <div><strong><%= stats.done_n %></strong><span>ปิดแล้ว</span></div>
+</div>
+<div class="seg seg-links" role="tablist" aria-label="ประเภทประกาศ">
+  <a href="/my" class="<%= !type ? 'on' : '' %>">ทั้งหมด (<%= stats.total %>)</a>
+  <a href="/my?type=LOST" class="<%= type === 'LOST' ? 'on' : '' %>">ของหาย (<%= stats.lost_n %>)</a>
+  <a href="/my?type=FOUND" class="<%= type === 'FOUND' ? 'on' : '' %>">พบของ (<%= stats.found_n %>)</a>
+</div>
+<% if (!posts.length) { %>
+<section class="empty"><img src="/img/empty.svg" alt="" width="140" height="140"><h2>ยังไม่มีประกาศ</h2><p>กด “+ ลงประกาศ” ที่มุมขวาล่างเพื่อเริ่มได้เลย</p></section>
+<% } else { %>
+<div class="grid">
+  <% posts.forEach(function (p) { %>
+  <div class="card-wrap">
+    <%- include('partials/card', { p: p }) %>
+    <% if (p.pending_n > 0) { %><a class="pending-flag" href="/posts/<%= p.post_id %>"><%= p.pending_n %> คำขอรอตรวจสอบ</a><% } %>
+  </div>
+  <% }) %>
+</div>
+<% } %>
+<%- include('partials/foot') %>

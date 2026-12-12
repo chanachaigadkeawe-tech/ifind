@@ -1,0 +1,13 @@
+<% const loc = parseLocation(p.location_note); %>
+<a class="card<%= p.status === 'RESOLVED' ? ' is-done' : '' %>" href="/posts/<%= p.post_id %>">
+  <div class="card-img">
+    <img src="<%= p.cover || '/img/no-image.svg' %>" alt="<%= p.title %>" loading="lazy">
+    <span class="tag tag-<%= p.post_type.toLowerCase() %>"><%= p.post_type === 'FOUND' ? 'พบของ' : 'ของหาย' %></span>
+    <% if (p.status === 'RESOLVED') { %><span class="tag tag-done">ปิดแล้ว</span><% } %>
+  </div>
+  <div class="card-body">
+    <h3><%= p.title %></h3>
+    <p class="meta"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.5 2.5 0 0 1 0 5Z" fill="currentColor"/></svg><%= loc.code ? loc.code + ' ' + loc.name : loc.name %></p>
+    <p class="meta meta-light"><%= fmt(p.created_at) %></p>
+  </div>
+</a>

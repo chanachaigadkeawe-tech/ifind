@@ -1,0 +1,25 @@
+<%- include('partials/head', { title: 'การแจ้งเตือน' }) %>
+<div class="page-head">
+  <h1>การแจ้งเตือน <% if (unread) { %><span class="pill pill-pending"><%= unread %> ใหม่</span><% } %></h1>
+  <% if (unread) { %><form method="post" action="/notifications/read-all"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ghost btn-sm" type="submit">อ่านทั้งหมดแล้ว</button></form><% } %>
+</div>
+<% if (!items.length) { %>
+<section class="empty"><img src="/img/empty.svg" alt="" width="140" height="140"><h2>ยังไม่มีการแจ้งเตือน</h2><p>เมื่อมีคนส่งคำขอหรือคำขอของคุณเปลี่ยนสถานะ จะแจ้งที่นี่</p></section>
+<% } else { %>
+<ul class="notif-list">
+  <% items.forEach(function (n) { const info = noticeInfo(n.notice); %>
+  <li>
+    <a class="notif notif-<%= info.tone %><%= n.is_read ? '' : ' is-unread' %>" href="/notifications/<%= n.notification_id %>/go">
+      <span class="notif-dot" aria-hidden="true"></span>
+      <span class="notif-body">
+        <strong><%= info.title %></strong>
+        <% if (n.post_title) { %><span class="notif-post">ประกาศ: <%= n.post_title %></span><% } %>
+        <span class="notif-text"><%= n.notice %></span>
+        <small><%= fmt(n.notified_at) %><%= n.is_read ? '' : ' · ยังไม่ได้อ่าน' %></small>
+      </span>
+    </a>
+  </li>
+  <% }) %>
+</ul>
+<% } %>
+<%- include('partials/foot', { fab: false }) %>

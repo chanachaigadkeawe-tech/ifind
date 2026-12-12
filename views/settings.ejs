@@ -1,0 +1,29 @@
+<%- include('partials/head', { title: 'ตั้งค่า' }) %>
+<section class="form-card">
+  <h1>ตั้งค่า</h1>
+  <form method="post" action="/settings" class="form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="h-sm">ข้อมูลส่วนตัว</h2>
+    <div class="row2">
+      <label class="field"><span>ชื่อ</span><input name="first_name" value="<%= v.first_name || '' %>" maxlength="100" required>
+        <% if (errors.first_name) { %><em class="err"><%= errors.first_name %></em><% } %></label>
+      <label class="field"><span>นามสกุล</span><input name="last_name" value="<%= v.last_name || '' %>" maxlength="100" required>
+        <% if (errors.last_name) { %><em class="err"><%= errors.last_name %></em><% } %></label>
+    </div>
+    <label class="field"><span>อีเมลมหาวิทยาลัย</span><input value="<%= me.email %>" disabled></label>
+    <label class="field"><span>เบอร์โทรศัพท์</span><input type="tel" name="phone" value="<%= v.phone || '' %>" inputmode="numeric" maxlength="12" required>
+      <% if (errors.phone) { %><em class="err"><%= errors.phone %></em><% } %></label>
+    <label class="field"><span>Line ID <small>(ไม่บังคับ)</small></span><input name="contact_note" value="<%= v.contact_note || '' %>" maxlength="255">
+      <% if (errors.contact_note) { %><em class="err"><%= errors.contact_note %></em><% } %></label>
+    <button class="btn btn-block" type="submit">บันทึกข้อมูล</button>
+  </form>
+
+  <div class="form" id="notify">
+    <h2 class="h-sm">การแจ้งเตือนภายในเว็บไซต์</h2>
+    <label class="switch"><input type="checkbox" data-notify-toggle checked><span class="slider" aria-hidden="true"></span><span>แสดงตัวเลขแจ้งเตือนที่ยังไม่ได้อ่านบนไอคอนกระดิ่ง</span></label>
+    <p class="hint">การตั้งค่านี้เก็บในเบราว์เซอร์เครื่องนี้ การแจ้งเตือนยังถูกบันทึกและดูได้ที่หน้าแจ้งเตือนเสมอ</p>
+  </div>
+
+  <form method="post" action="/logout" class="form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger-o btn-block" type="submit">ออกจากระบบ</button></form>
+</section>
+<%- include('partials/foot', { fab: false }) %>

@@ -1,0 +1,25 @@
+<%- include('partials/head', { title: 'สมัครสมาชิก' }) %>
+<section class="auth-card">
+  <img src="/img/logo.svg" alt="" width="64" height="64">
+  <h1>สมัครสมาชิก</h1>
+  <p class="sub">ใช้เวลาไม่ถึงหนึ่งนาที</p>
+  <form method="post" action="/register" class="form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row2">
+      <label class="field"><span>ชื่อ</span><input name="first_name" value="<%= v.first_name || '' %>" maxlength="100" autocomplete="given-name" required>
+        <% if (errors.first_name) { %><em class="err"><%= errors.first_name %></em><% } %></label>
+      <label class="field"><span>นามสกุล</span><input name="last_name" value="<%= v.last_name || '' %>" maxlength="100" autocomplete="family-name" required>
+        <% if (errors.last_name) { %><em class="err"><%= errors.last_name %></em><% } %></label>
+    </div>
+    <label class="field"><span>อีเมลมหาวิทยาลัย</span><input type="email" name="email" value="<%= v.email || '' %>" placeholder="name.sur@kmutt.ac.th" autocomplete="email" required>
+      <% if (errors.email) { %><em class="err"><%= errors.email %></em><% } %></label>
+    <label class="field"><span>เบอร์โทรศัพท์</span><input type="tel" name="phone" value="<%= v.phone || '' %>" inputmode="numeric" maxlength="12" placeholder="0812345678" autocomplete="tel" required>
+      <% if (errors.phone) { %><em class="err"><%= errors.phone %></em><% } %></label>
+    <label class="field"><span>Line ID <small>(ไม่บังคับ)</small></span><input name="contact_note" value="<%= v.contact_note || '' %>" maxlength="255">
+      <% if (errors.contact_note) { %><em class="err"><%= errors.contact_note %></em><% } %></label>
+    <p class="hint">เบอร์โทรและ Line ID จะแสดงเฉพาะคู่กรณีในคำขอ หลังเจ้าของประกาศกดตรวจสอบเพิ่มเติมเท่านั้น</p>
+    <button class="btn btn-block" type="submit">สมัครสมาชิก</button>
+  </form>
+  <p class="alt">มีบัญชีแล้ว? <a href="/login">เข้าสู่ระบบ</a></p>
+</section>
+<%- include('partials/foot', { fab: false }) %>

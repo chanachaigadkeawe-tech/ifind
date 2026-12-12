@@ -1,0 +1,58 @@
+<% const isLost = kind === 'lost'; %>
+<%- include('partials/head', { title: isLost ? 'แจ้งของหาย' : 'แจ้งพบของ' }) %>
+<section class="form-card">
+  <a class="back" href="/">← กลับ</a>
+  <h1><%= isLost ? 'แจ้งของหาย' : 'แจ้งพบของ' %></h1>
+  <p class="sub"><%= isLost ? 'บอกรายละเอียดของที่หาย เผื่อมีคนเจอ' : 'ถ่ายรูปของที่เจอ แล้วบอกว่าเจอที่ไหน' %></p>
+  <form method="post" action="/report/<%= kind %>" enctype="multipart/form-data" class="form" data-report novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <% if (Object.keys(errors).length) { %><div class="flash flash-err" role="alert">กรอกข้อมูลไม่ครบ กรุณาตรวจสอบ และเลือกรูปภาพใหม่อีกครั้ง</div><% } %>
+    <div class="field">
+      <span>รูปภาพสิ่งของ <small><%= isLost ? '(ไม่บังคับ สูงสุด 3 รูป)' : '(จำเป็น 1–3 รูป)' %></small></span>
+      <label class="drop" for="images">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 13h12l-3.500-4.500-2.500 3-1.800-2.200L6 17Zm3-8.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Z" fill="currentColor"/></svg>
+        <strong>แตะเพื่อเลือกรูป</strong><small>JPG, PNG, WEBP, GIF · ไม่เกิน 5 MB ต่อรูป</small>
+      </label>
+      <input id="images" class="sr-file" type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple <%= !isLost ? 'data-required' : '' %>>
+      <div class="previews" data-previews></div>
+      <em class="err" data-images-err><%= errors.images || '' %></em>
+    </div>
+
+    <label class="field"><span>ชื่อสิ่งของ</span>
+      <input name="title" value="<%= v.title || '' %>" maxlength="200" placeholder="<%= isLost ? 'เช่น กระเป๋าสตางค์สีน้ำตาล' : 'เช่น บัตรนักศึกษา' %>" required>
+      <% if (errors.title) { %><em class="err"><%= errors.title %></em><% } %></label>
+
+    <label class="field"><span>หมวดหมู่</span>
+      <select name="category_id" required>
+        <option value="">เลือกหมวดหมู่</option>
+        <% cats.forEach(function (c) { %><option value="<%= c.category_id %>" <%= String(v.category_id) === String(c.category_id) ? 'selected' : '' %>><%= c.category_name %></option><% }) %>
+      </select>
+      <% if (errors.category_id) { %><em class="err"><%= errors.category_id %></em><% } %></label>
+
+    <label class="field"><span><%= isLost ? 'อาคารที่คาดว่าทำหาย' : 'อาคารที่พบ' %></span>
+      <select name="building" required>
+        <option value="">เลือกอาคาร</option>
+        <% ['โซนเหนือ', 'โซนใต้'].forEach(function (z) { %>
+        <optgroup label="<%= z %>">
+          <% buildings.filter(function (b) { return b.zone === z; }).forEach(function (b) { %>
+          <option value="<%= b.code %>" <%= v.building === b.code ? 'selected' : '' %>><%= b.code %> · <%= b.name %></option>
+          <% }) %>
+        </optgroup>
+        <% }) %>
+      </select>
+      <% if (errors.building) { %><em class="err"><%= errors.building %></em><% } %></label>
+
+    <label class="field"><span>บริเวณ / ชั้น / ห้อง <small>(ไม่บังคับ)</small></span>
+      <input name="area" value="<%= v.area || '' %>" maxlength="150" placeholder="เช่น ชั้น 3 หน้าห้อง 301">
+      <% if (errors.area) { %><em class="err"><%= errors.area %></em><% } %></label>
+
+    <label class="field"><span>รายละเอียดเพิ่มเติม <small>(สี ยี่ห้อ ตำหนิ ฯลฯ)</small></span>
+      <textarea name="description" rows="4" maxlength="5000"><%= v.description || '' %></textarea>
+      <% if (errors.description) { %><em class="err"><%= errors.description %></em><% } %></label>
+    <% if (!isLost) { %><p class="hint">แนะนำ: อย่าใส่ข้อมูลที่ใช้ยืนยันความเป็นเจ้าของลงในรายละเอียดทั้งหมด เพื่อให้เจ้าของตัวจริงตอบได้</p><% } %>
+
+    <button class="btn btn-block" type="submit">ลงประกาศ</button>
+  </form>
+</section>
+<%- include('partials/foot', { fab: false }) %>

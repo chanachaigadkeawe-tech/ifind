@@ -1,0 +1,17 @@
+<% const statusLabel = { PENDING: 'รอตรวจสอบ', APPROVED: 'อนุมัติแล้ว', REJECTED: 'ถูกปฏิเสธ' }; %>
+<%- include('partials/head', { title: 'ประวัติคำขอของฉัน' }) %>
+<div class="page-head"><h1>ประวัติคำขอของฉัน</h1></div>
+<% if (!claims.length) { %>
+<section class="empty"><img src="/img/empty.svg" alt="" width="140" height="140"><h2>ยังไม่เคยส่งคำขอ</h2><p>เจอประกาศที่เกี่ยวกับของคุณ เปิดดูแล้วกดส่งคำขอได้เลย</p><a class="btn" href="/">ดูประกาศ</a></section>
+<% } else { %>
+<ul class="list list-card">
+  <% claims.forEach(function (c) { %>
+  <li><a class="row-link" href="/claims/<%= c.claim_id %>">
+    <img class="thumb" src="<%= c.cover || '/img/no-image.svg' %>" alt="">
+    <span class="grow"><strong><%= c.title %></strong><small><%= c.post_type === 'FOUND' ? 'พบของ' : 'ของหาย' %> · ส่งเมื่อ <%= fmt(c.claimed_at) %></small></span>
+    <span class="pill pill-<%= c.claim_status.toLowerCase() %>"><%= statusLabel[c.claim_status] %></span>
+  </a></li>
+  <% }) %>
+</ul>
+<% } %>
+<%- include('partials/foot', { fab: false }) %>

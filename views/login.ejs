@@ -1,0 +1,17 @@
+<%- include('partials/head', { title: 'เข้าสู่ระบบ' }) %>
+<section class="auth-card">
+  <img src="/img/logo.svg" alt="" width="64" height="64">
+  <h1>เข้าสู่ระบบ</h1>
+  <p class="sub">ใช้อีเมลมหาวิทยาลัย @kmutt.ac.th เท่านั้น</p>
+  <% if (error) { %><div class="flash flash-err" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/login" class="form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="next" value="<%= next %>">
+    <label class="field"><span>อีเมลมหาวิทยาลัย</span>
+      <input type="email" name="email" value="<%= email %>" placeholder="name.sur@kmutt.ac.th" autocomplete="email" required autofocus>
+    </label>
+    <button class="btn btn-block" type="submit">เข้าสู่ระบบ</button>
+  </form>
+  <p class="alt">ยังไม่มีบัญชี? <a href="/register">สมัครสมาชิก</a></p>
+</section>
+<%- include('partials/foot', { fab: false }) %>

@@ -1,0 +1,23 @@
+{
+  "name": "ifind-app",
+  "version": "1.0.0",
+  "description": "iFind - KMUTT Lost & Found",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup-db": "node scripts/setup-db.js",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.0"
+  }
+}

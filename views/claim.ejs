@@ -1,0 +1,65 @@
+<% const loc = parseLocation(claim.location_note); const statusLabel = { PENDING: 'รอตรวจสอบ', APPROVED: 'อนุมัติแล้ว', REJECTED: 'ถูกปฏิเสธ' };
+   const person = function (u, label, isYou) { return { u: u, label: label, isYou: isYou }; };
+   const parties = [person(claimant, 'ผู้ส่งคำขอ', !isOwner), person(owner, 'เจ้าของประกาศ', isOwner)]; %>
+<%- include('partials/head', { title: 'รายละเอียดคำขอ' }) %>
+<a class="back" href="<%= isOwner ? '/posts/' + claim.post_id : '/my/claims' %>">← กลับ</a>
+<div class="claim">
+  <section class="panel">
+    <h1>คำขอ #<%= claim.claim_id %> <span class="pill pill-<%= claim.claim_status.toLowerCase() %>"><%= statusLabel[claim.claim_status] %></span></h1>
+    <p class="muted">ส่งเมื่อ <%= fmt(claim.claimed_at) %></p>
+
+    <h2 class="h-sm">ประกาศที่เกี่ยวข้อง</h2>
+    <a class="mini-post" href="/posts/<%= claim.post_id %>">
+      <img src="<%= claim.cover || '/img/no-image.svg' %>" alt="">
+      <span><strong><%= claim.title %></strong>
+        <small><%= claim.post_type === 'FOUND' ? 'พบของ' : 'ของหาย' %> · <%= claim.category_name %> · <%= loc.code ? loc.code + ' ' + loc.name : loc.name %></small>
+        <small><%= claim.post_status === 'OPEN' ? 'ประกาศยังเปิดอยู่' : 'ประกาศปิดแล้ว' %></small></span>
+    </a>
+
+    <h2 class="h-sm">รายละเอียดที่ใช้ยืนยัน</h2>
+    <p class="desc"><%= claim.proof_detail %></p>
+  </section>
+
+  <section class="panel">
+    <h2 class="h-sm">ผู้เกี่ยวข้อง</h2>
+    <ul class="people">
+      <% parties.forEach(function (p) { %>
+      <li>
+        <span class="avatar"><%= initial(p.u.first_name) %></span>
+        <div>
+          <strong><%= p.u.first_name %> <%= p.u.last_name %></strong> <small class="muted">· <%= p.label %><%= p.isYou ? ' (คุณ)' : '' %></small>
+          <% if (showContacts) { %>
+            <ul class="contact">
+              <li>อีเมล: <%= p.u.email %></li>
+              <li>โทร: <%= p.u.phone || '-' %></li>
+              <li>Line ID: <%= p.u.contact_note || '-' %></li>
+            </ul>
+          <% } %>
+        </div>
+      </li>
+      <% }) %>
+    </ul>
+    <% if (!showContacts) { %>
+      <div class="notice">
+        <% if (claim.claim_status === 'REJECTED') { %>คำขอนี้ถูกปฏิเสธ ข้อมูลติดต่อถูกซ่อนไว้
+        <% } else if (isOwner) { %>ข้อมูลติดต่อจะแสดงหลังคุณกด “ตรวจสอบเพิ่มเติม”
+        <% } else { %>ข้อมูลติดต่อจะแสดงเมื่อเจ้าของประกาศกดตรวจสอบเพิ่มเติม<% } %>
+      </div>
+    <% } else if (claim.claim_status === 'PENDING') { %>
+      <div class="notice notice-good">มีการตรวจสอบเพิ่มเติมแล้ว ติดต่อกันตามข้อมูลด้านบนได้เลย</div>
+    <% } %>
+
+    <% if (canAct) { %>
+      <div class="actions">
+        <% if (!reviewed) { %>
+        <form method="post" action="/claims/<%= claim.claim_id %>/review"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn" type="submit">ตรวจสอบเพิ่มเติม</button></form>
+        <% } else { %>
+        <form method="post" action="/claims/<%= claim.claim_id %>/approve" data-confirm="อนุมัติคำขอนี้? ประกาศจะปิด และคำขออื่นที่รออยู่จะถูกปฏิเสธอัตโนมัติ"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-good" type="submit">อนุมัติคำขอ</button></form>
+        <% } %>
+        <form method="post" action="/claims/<%= claim.claim_id %>/reject" data-confirm="ปฏิเสธคำขอนี้?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger-o" type="submit">ปฏิเสธ</button></form>
+      </div>
+      <% if (!reviewed) { %><p class="hint">ต้องกด “ตรวจสอบเพิ่มเติม” ก่อน จึงจะอนุมัติได้</p><% } %>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/foot', { fab: false }) %>

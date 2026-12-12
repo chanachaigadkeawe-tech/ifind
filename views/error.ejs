@@ -1,0 +1,8 @@
+<%- include('partials/head', { title: 'เกิดข้อผิดพลาด' }) %>
+<section class="empty">
+  <img src="/img/empty.svg" alt="" width="160" height="160">
+  <h1><%= code %></h1>
+  <p><%= message %></p>
+  <a class="btn" href="/">กลับหน้าแรก</a>
+</section>
+<%- include('partials/foot', { fab: false }) %>

@@ -1,0 +1,70 @@
+<%- include('partials/head', { title: '' }) %>
+<section class="hello">
+  <h1><% if (me) { %>สวัสดี คุณ<%= me.first_name %> <% } else { %>ยินดีต้อนรับสู่ iFind <% } %></h1>
+  <p>ของหาย ของเจอ ใน มจธ. ลองค้นหาหรือลงประกาศได้เลย</p>
+</section>
+
+<form class="filters" method="get" action="/" data-autosubmit>
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.500 3a7.500 7.500 0 1 0 4.550 13.450l4.250 4.250 1.400-1.400-4.250-4.250A7.500 7.500 0 0 0 10.500 3Zm0 2a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11Z" fill="currentColor"/></svg>
+    <input type="search" name="q" value="<%= f.q %>" placeholder="ค้นหาจากชื่อสิ่งของ" maxlength="100" aria-label="ค้นหาจากชื่อสิ่งของ">
+    <button class="btn btn-sm" type="submit">ค้นหา</button>
+  </div>
+  <div class="filter-row">
+    <div class="seg" role="radiogroup" aria-label="ประเภทประกาศ">
+      <label><input type="radio" name="type" value="" <%= !f.type ? 'checked' : '' %>><span>ทั้งหมด</span></label>
+      <label><input type="radio" name="type" value="FOUND" <%= f.type === 'FOUND' ? 'checked' : '' %>><span>พบของ</span></label>
+      <label><input type="radio" name="type" value="LOST" <%= f.type === 'LOST' ? 'checked' : '' %>><span>ของหาย</span></label>
+    </div>
+    <label class="select-wrap"><span class="sr">อาคาร</span>
+      <select name="building" aria-label="อาคาร">
+        <option value="">ทุกอาคาร</option>
+        <% ['โซนเหนือ', 'โซนใต้'].forEach(function (z) { %>
+        <optgroup label="<%= z %>">
+          <% buildings.filter(function (b) { return b.zone === z; }).forEach(function (b) { %>
+          <option value="<%= b.code %>" <%= f.building === b.code ? 'selected' : '' %>><%= b.code %> · <%= b.name %></option>
+          <% }) %>
+        </optgroup>
+        <% }) %>
+      </select>
+    </label>
+  </div>
+  <details class="more" <%= (f.category || f.status) ? 'open' : '' %>>
+    <summary>ตัวกรองเพิ่มเติม</summary>
+    <div class="more-in">
+      <label class="field"><span>หมวดหมู่</span>
+        <select name="category">
+          <option value="">ทุกหมวดหมู่</option>
+          <% cats.forEach(function (c) { %><option value="<%= c.category_id %>" <%= f.category === c.category_id ? 'selected' : '' %>><%= c.category_name %></option><% }) %>
+        </select></label>
+      <label class="field"><span>สถานะประกาศ</span>
+        <select name="status">
+          <option value="">ทุกสถานะ</option>
+          <option value="OPEN" <%= f.status === 'OPEN' ? 'selected' : '' %>>ยังเปิดอยู่</option>
+          <option value="RESOLVED" <%= f.status === 'RESOLVED' ? 'selected' : '' %>>ปิดแล้ว</option>
+        </select></label>
+      <a class="btn btn-ghost btn-sm" href="/">ล้างตัวกรอง</a>
+    </div>
+  </details>
+</form>
+
+<p class="count">พบ <strong><%= total %></strong> ประกาศ</p>
+<% if (!posts.length) { %>
+<section class="empty">
+  <img src="/img/empty.svg" alt="" width="140" height="140">
+  <h2>ยังไม่มีประกาศที่ตรงกับที่ค้นหา</h2>
+  <p>ลองเปลี่ยนคำค้นหรือตัวกรอง หรือกด “+ ลงประกาศ” เป็นคนแรกได้เลย</p>
+</section>
+<% } else { %>
+<div class="grid">
+  <% posts.forEach(function (p) { %><%- include('partials/card', { p: p }) %><% }) %>
+</div>
+<% if (pages > 1) { %>
+<nav class="pager" aria-label="เปลี่ยนหน้า">
+  <% if (page > 1) { %><a class="btn btn-ghost btn-sm" href="/?<%= qs %><%= qs ? '&' : '' %>page=<%= page - 1 %>">ก่อนหน้า</a><% } %>
+  <span>หน้า <%= page %> / <%= pages %></span>
+  <% if (page < pages) { %><a class="btn btn-ghost btn-sm" href="/?<%= qs %><%= qs ? '&' : '' %>page=<%= page + 1 %>">ถัดไป</a><% } %>
+</nav>
+<% } %>
+<% } %>
+<%- include('partials/foot') %>

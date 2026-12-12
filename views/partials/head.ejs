@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' && title ? title + ' · iFind' : 'iFind · ของหาย-ของเจอ มจธ.' %></title>
+  <meta name="theme-color" content="#E87500">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body<% if (me) { %> data-auth="1"<% } %>>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="/" aria-label="iFind หน้าแรก"><img src="/img/logo.svg" alt="" width="34" height="34"><span>iFind</span></a>
+    <% if (me) { %>
+    <div class="topbar-right">
+      <a class="bell" href="/notifications" aria-label="การแจ้งเตือน<%= unread ? ' ' + unread + ' รายการที่ยังไม่ได้อ่าน' : '' %>">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.4L4.3 16a1 1 0 0 0 .9 1.5h13.6a1 1 0 0 0 .9-1.5L18 12.4V9a6 6 0 0 0-6-6Zm-2.2 16a2.2 2.2 0 0 0 4.4 0H9.8Z" fill="currentColor"/></svg>
+        <span class="badge-count<%= unread ? '' : ' is-zero' %>" data-unread><%= unread > 99 ? '99+' : unread %></span>
+      </a>
+      <details class="profile-menu">
+        <summary aria-label="เมนูโปรไฟล์"><span class="avatar avatar-sm"><%= initial(me.first_name) %></span></summary>
+        <div class="menu-pop">
+          <div class="menu-who"><strong><%= me.first_name %> <%= me.last_name %></strong><small><%= me.email %></small></div>
+          <a href="/profile">โปรไฟล์ของฉัน</a>
+          <a href="/my">ประกาศของฉัน</a>
+          <a href="/my/claims">ประวัติคำขอของฉัน</a>
+          <a href="/settings">ตั้งค่า</a>
+          <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="menu-danger">ออกจากระบบ</button></form>
+        </div>
+      </details>
+    </div>
+    <% } else { %>
+    <div class="topbar-right">
+      <a class="btn btn-ghost btn-sm" href="/login">เข้าสู่ระบบ</a>
+      <a class="btn btn-sm" href="/register">สมัครสมาชิก</a>
+    </div>
+    <% } %>
+  </div>
+</header>
+<main class="page<%= typeof wide !== 'undefined' && wide ? ' page-wide' : '' %>">
+<% if (flash) { %><div class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></div><% } %>
