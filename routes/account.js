@@ -89,13 +89,13 @@ router.post('/settings', async (req, res, next) => {
       first_name: String(req.body.first_name || '').trim(),
       last_name: String(req.body.last_name || '').trim(),
       phone: String(req.body.phone || '').replace(/[\s-]/g, ''),
-      contact_note: String(req.body.contact_note || '').trim(),
+      contact_note: String(req.body.contact_note || '').replace(/\r\n/g, '\n').trim(),
     };
     const errors = {};
     if (!v.first_name || v.first_name.length > 100) errors.first_name = 'กรุณากรอกชื่อ (ไม่เกิน 100 ตัวอักษร)';
     if (!v.last_name || v.last_name.length > 100) errors.last_name = 'กรุณากรอกนามสกุล (ไม่เกิน 100 ตัวอักษร)';
     if (!/^0\d{9}$/.test(v.phone)) errors.phone = 'กรอกเบอร์โทร 10 หลัก ขึ้นต้นด้วย 0';
-    if (v.contact_note.length > 255) errors.contact_note = 'Line ID ยาวเกินไป';
+    if (v.contact_note.length > 255) errors.contact_note = 'ช่องทางติดต่อยาวเกินไป (ไม่เกิน 255 ตัวอักษร)';
     if (Object.keys(errors).length) return res.status(400).render('settings', { errors, v });
 
     await pool.execute('UPDATE users SET first_name = ?, last_name = ?, phone = ?, contact_note = ? WHERE user_id = ?', [

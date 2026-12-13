@@ -115,3 +115,4 @@ input:disabled{background:var(--cream);color:var(--muted)}
 .search input[type=search]:focus{border:0}
 .pv{position:relative}.pv-rm{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#C0392B;color:#fff;font:700 1.1rem/1 'Anuphan',sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}.pv-rm:hover{background:#8f2417}
 .previews{align-items:flex-start;padding-top:8px}.previews .hint{width:100%;margin:0}
+.contact .pre{white-space:pre-wrap;overflow-wrap:anywhere}

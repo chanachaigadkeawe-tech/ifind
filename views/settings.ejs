@@ -13,7 +13,9 @@
     <label class="field"><span>อีเมลมหาวิทยาลัย</span><input value="<%= me.email %>" disabled></label>
     <label class="field"><span>เบอร์โทรศัพท์</span><input type="tel" name="phone" value="<%= v.phone || '' %>" inputmode="numeric" maxlength="12" required>
       <% if (errors.phone) { %><em class="err"><%= errors.phone %></em><% } %></label>
-    <label class="field"><span>Line ID <small>(ไม่บังคับ)</small></span><input name="contact_note" value="<%= v.contact_note || '' %>" maxlength="255">
+    <label class="field"><span>ช่องทางติดต่อ <small>(ไม่บังคับ)</small></span>
+      <textarea name="contact_note" rows="3" maxlength="255" placeholder="เช่น Line ID: abc123&#10;Instagram: my.insta&#10;Facebook: ชื่อบัญชี"><%= v.contact_note || '' %></textarea>
+      <small class="hint">พิมพ์ช่องทางที่สะดวกให้คู่กรณีติดต่อได้ จะแสดงเฉพาะหลังเจ้าของประกาศกดตรวจสอบเพิ่มเติม</small>
       <% if (errors.contact_note) { %><em class="err"><%= errors.contact_note %></em><% } %></label>
     <button class="btn btn-block" type="submit">บันทึกข้อมูล</button>
   </form>
