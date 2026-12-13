@@ -7,9 +7,9 @@ const { encodeLocation } = require('../config/buildings');
   if (n > 0) { console.log('มีข้อมูลผู้ใช้อยู่แล้ว — ข้ามการ seed'); return pool.end(); }
 
   const users = [
-    ['สมศรี', 'ทดสอบหนึ่ง', 'demo1@kmutt.ac.th', '0811111111', 'Line ID: demo1_line\nInstagram: demo1.ig'],
+    ['สมศรี', 'ทดสอบหนึ่ง', 'demo1@kmutt.ac.th', '0811111111', 'Line: demo1_line\nInstagram: demo1.ig'],
     ['สมชาย', 'ทดสอบสอง', 'demo2@kmutt.ac.th', '0822222222', null],
-    ['มาลี', 'ทดสอบสาม', 'demo3@kmutt.ac.th', '0833333333', 'Line ID: demo3_line\nFacebook: Demo Three'],
+    ['มาลี', 'ทดสอบสาม', 'demo3@kmutt.ac.th', '0833333333', 'Line: demo3_line\nFacebook: Demo Three'],
   ];
   const ids = [];
   for (const u of users) {

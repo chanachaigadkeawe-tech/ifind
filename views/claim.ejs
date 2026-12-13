@@ -5,7 +5,7 @@
 <a class="back" href="<%= isOwner ? '/posts/' + claim.post_id : '/my/claims' %>">← กลับ</a>
 <div class="claim">
   <section class="panel">
-    <h1>คำขอ #<%= claim.claim_id %> <span class="pill pill-<%= claim.claim_status.toLowerCase() %>"><%= statusLabel[claim.claim_status] %></span></h1>
+    <h1>รายละเอียดคำขอ <span class="pill pill-<%= claim.claim_status.toLowerCase() %>"><%= statusLabel[claim.claim_status] %></span></h1>
     <p class="muted">ส่งเมื่อ <%= fmt(claim.claimed_at) %></p>
 
     <h2 class="h-sm">ประกาศที่เกี่ยวข้อง</h2>

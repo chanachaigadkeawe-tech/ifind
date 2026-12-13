@@ -13,12 +13,16 @@
     </div>
     <label class="field"><span>อีเมลมหาวิทยาลัย</span><input type="email" name="email" value="<%= v.email || '' %>" placeholder="name.sur@kmutt.ac.th" autocomplete="email" required>
       <% if (errors.email) { %><em class="err"><%= errors.email %></em><% } %></label>
-    <label class="field"><span>เบอร์โทรศัพท์</span><input type="tel" name="phone" value="<%= v.phone || '' %>" inputmode="numeric" maxlength="12" placeholder="0812345678" autocomplete="tel" required>
+    <label class="field"><span>เบอร์โทรศัพท์</span><input type="tel" name="phone" value="<%= v.phone || '' %>" inputmode="numeric" maxlength="10" pattern="0[0-9]{9}" placeholder="0812345678" autocomplete="tel" required>
       <% if (errors.phone) { %><em class="err"><%= errors.phone %></em><% } %></label>
-    <label class="field"><span>ช่องทางติดต่อ <small>(ไม่บังคับ)</small></span>
-      <textarea name="contact_note" rows="3" maxlength="255" placeholder="เช่น Line ID: abc123&#10;Instagram: my.insta&#10;Facebook: ชื่อบัญชี"><%= v.contact_note || '' %></textarea>
-      <small class="hint">พิมพ์ช่องทางที่สะดวกให้คู่กรณีติดต่อได้ จะแสดงเฉพาะหลังเจ้าของประกาศกดตรวจสอบเพิ่มเติม</small>
-      <% if (errors.contact_note) { %><em class="err"><%= errors.contact_note %></em><% } %></label>
+    <label class="field"><span>ช่องทางติดต่อ <small>(ไม่บังคับ)</small></span></label>
+    <label class="field"><span>Line ID</span><input name="line" value="<%= v.line || '' %>" maxlength="50" placeholder="เช่น abc123" autocomplete="off">
+      <% if (errors.line) { %><em class="err"><%= errors.line %></em><% } %></label>
+    <label class="field"><span>Instagram</span><input name="instagram" value="<%= v.instagram || '' %>" maxlength="50" placeholder="เช่น my.insta" autocomplete="off">
+      <% if (errors.instagram) { %><em class="err"><%= errors.instagram %></em><% } %></label>
+    <label class="field"><span>Facebook</span><input name="facebook" value="<%= v.facebook || '' %>" maxlength="100" placeholder="ชื่อบัญชี Facebook" autocomplete="off">
+      <% if (errors.facebook) { %><em class="err"><%= errors.facebook %></em><% } %>
+      <small class="hint">ไม่บังคับกรอก จะแสดงเฉพาะหลังเจ้าของประกาศกดตรวจสอบเพิ่มเติม</small></label>
     <button class="btn btn-block" type="submit">สมัครสมาชิก</button>
   </form>
   <p class="alt">มีบัญชีแล้ว? <a href="/login">เข้าสู่ระบบ</a></p>
