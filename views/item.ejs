@@ -29,6 +29,10 @@
     <p class="desc"><%= post.description || 'ไม่มีรายละเอียดเพิ่มเติม' %></p>
 
     <% if (isOwner) { %>
+      <form method="post" action="/posts/<%= post.post_id %>/delete" data-confirm="ลบประกาศนี้? รูปภาพและคำขอทั้งหมดของประกาศนี้จะถูกลบด้วย และกู้คืนไม่ได้">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-danger-o btn-block" type="submit">ลบประกาศนี้</button>
+      </form>
       <section class="panel">
         <h2 class="h-sm">คำขอที่ได้รับ (<%= claims.length %>)</h2>
         <% if (!claims.length) { %><p class="muted">ยังไม่มีใครส่งคำขอ</p><% } else { %>

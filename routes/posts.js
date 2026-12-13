@@ -109,6 +109,23 @@ router.post('/posts/:id(\\d+)/claims', requireLogin, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// ---------- ลบประกาศ (เฉพาะเจ้าของ) ----------
+router.post('/posts/:id(\\d+)/delete', requireLogin, async (req, res, next) => {
+  try {
+    const [rows] = await pool.execute('SELECT user_id FROM item_posts WHERE post_id = ?', [req.params.id]);
+    if (!rows.length) return res.status(404).render('error', { code: 404, message: 'ไม่พบประกาศนี้' });
+    if (rows[0].user_id !== req.user.user_id) {
+      return res.status(403).render('error', { code: 403, message: 'ลบได้เฉพาะประกาศของตัวเอง' });
+    }
+    const [imgs] = await pool.execute('SELECT image_url FROM images WHERE post_id = ?', [req.params.id]);
+    // images / claims ถูกลบตาม (ON DELETE CASCADE), notifications ที่อ้างคำขอนั้นจะเหลืออยู่แต่ claim_id = NULL
+    await pool.execute('DELETE FROM item_posts WHERE post_id = ? AND user_id = ?', [req.params.id, req.user.user_id]);
+    await removeFiles(imgs.map((i) => i.image_url).filter((u) => /^\/uploads\/[\w.-]+$/.test(u)).map((u) => u.slice('/uploads/'.length)));
+    flash(req, 'ok', 'ลบประกาศแล้ว');
+    res.redirect('/my');
+  } catch (e) { next(e); }
+});
+
 // ---------- ฟอร์มลงประกาศ ----------
 const TYPES = { lost: 'LOST', found: 'FOUND' };
 

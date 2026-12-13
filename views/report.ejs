@@ -12,7 +12,7 @@
       <span>รูปภาพสิ่งของ <small><%= isLost ? '(ไม่บังคับ สูงสุด 3 รูป)' : '(จำเป็น 1–3 รูป)' %></small></span>
       <label class="drop" for="images">
         <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 13h12l-3.500-4.500-2.500 3-1.800-2.200L6 17Zm3-8.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Z" fill="currentColor"/></svg>
-        <strong>แตะเพื่อเลือกรูป</strong><small>JPG, PNG, WEBP, GIF · ไม่เกิน 5 MB ต่อรูป</small>
+        <strong>แตะเพื่อเลือกรูป (เพิ่มทีละรูปได้)</strong><small>JPG, PNG, WEBP, GIF · ไม่เกิน 5 MB ต่อรูป</small>
       </label>
       <input id="images" class="sr-file" type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple <%= !isLost ? 'data-required' : '' %>>
       <div class="previews" data-previews></div>

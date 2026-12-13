@@ -25,24 +25,40 @@
     var t = e.target;
     if (t && t.tagName === 'IMG' && !t.dataset.fb) { t.dataset.fb = '1'; t.src = '/img/no-image.svg'; }
   }, true);
-  // พรีวิวรูป + ตรวจจำนวน/ขนาดก่อนส่ง
+  // เลือกรูปแบบสะสม: เพิ่มทีละรูปได้ ไม่ทับของเดิม และกด × เอารูปออกได้
   var form = document.querySelector('[data-report]');
   if (form) {
     var input = form.querySelector('#images'), box = form.querySelector('[data-previews]'), err = form.querySelector('[data-images-err]');
-    var need = input.hasAttribute('data-required');
-    var check = function () {
-      var fs = Array.prototype.slice.call(input.files), msg = '';
-      if (fs.length > 3) msg = 'แนบรูปได้ไม่เกิน 3 รูป';
-      else if (fs.some(function (x) { return x.size > 5 * 1024 * 1024; })) msg = 'ไฟล์รูปแต่ละรูปต้องไม่เกิน 5 MB';
-      return { files: fs, msg: msg };
+    var need = input.hasAttribute('data-required'), sel = [];
+    var OKTYPE = /^image\/(jpeg|png|webp|gif)$/;
+    var sync = function () {
+      var dt = new DataTransfer();
+      sel.forEach(function (f) { dt.items.add(f); });
+      input.files = dt.files;
+      box.textContent = '';
+      sel.forEach(function (f, i) {
+        var w = document.createElement('div'); w.className = 'pv';
+        var im = document.createElement('img'); im.alt = 'ตัวอย่างรูป ' + (i + 1); im.src = URL.createObjectURL(f);
+        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'pv-rm'; rm.textContent = '×';
+        rm.setAttribute('aria-label', 'เอารูปที่ ' + (i + 1) + ' ออก');
+        rm.addEventListener('click', function () { sel.splice(i, 1); err.textContent = ''; sync(); });
+        w.appendChild(im); w.appendChild(rm); box.appendChild(w);
+      });
+      if (sel.length) { var c = document.createElement('p'); c.className = 'hint'; c.textContent = 'แนบแล้ว ' + sel.length + '/3 รูป'; box.appendChild(c); }
     };
     input.addEventListener('change', function () {
-      var r = check(); box.textContent = ''; err.textContent = r.msg;
-      if (!r.msg) r.files.forEach(function (x) { var im = document.createElement('img'); im.alt = 'ตัวอย่างรูป'; im.src = URL.createObjectURL(x); box.appendChild(im); });
+      var msg = '';
+      Array.prototype.slice.call(input.files).forEach(function (f) {
+        if (sel.some(function (x) { return x.name === f.name && x.size === f.size && x.lastModified === f.lastModified; })) return;
+        if (!OKTYPE.test(f.type)) msg = 'รองรับเฉพาะไฟล์รูป JPG, PNG, WEBP, GIF';
+        else if (f.size > 5 * 1024 * 1024) msg = 'ไฟล์รูปแต่ละรูปต้องไม่เกิน 5 MB';
+        else if (sel.length >= 3) msg = 'แนบรูปได้ไม่เกิน 3 รูป (กด × เพื่อเอารูปเดิมออกก่อน)';
+        else sel.push(f);
+      });
+      err.textContent = msg; sync();
     });
     form.addEventListener('submit', function (e) {
-      var r = check(), msg = r.msg || (need && !r.files.length ? 'แจ้งพบของต้องแนบรูปอย่างน้อย 1 รูป' : '');
-      if (msg) { e.preventDefault(); err.textContent = msg; err.scrollIntoView({ block: 'center' }); }
+      if (need && !sel.length) { e.preventDefault(); err.textContent = 'แจ้งพบของต้องแนบรูปอย่างน้อย 1 รูป'; err.scrollIntoView({ block: 'center' }); }
     });
   }
   // ตั้งค่าแจ้งเตือน (เก็บในเบราว์เซอร์)
