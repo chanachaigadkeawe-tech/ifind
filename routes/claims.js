@@ -74,4 +74,21 @@ router.post('/claims/:id(\\d+)/:action(review|approve|reject)', async (req, res,
   } catch (e) { next(e); }
 });
 
+// ผู้ส่งคำขอลบคำขอของตัวเองได้ (เฉพาะที่ยังรอตรวจสอบ หรือถูกปฏิเสธแล้ว) คำขอที่อนุมัติแล้วเป็นหลักฐานของประกาศที่ปิด จึงไม่ให้ลบ
+router.post('/claims/:id(\\d+)/delete', async (req, res, next) => {
+  try {
+    const claim = await loadClaim(Number(req.params.id), req.user.user_id);
+    if (!claim || claim.claimant_id !== req.user.user_id) {
+      return res.status(403).render('error', { code: 403, message: 'ลบได้เฉพาะคำขอของตัวเอง' });
+    }
+    if (claim.claim_status === 'APPROVED') {
+      flash(req, 'err', 'คำขอที่อนุมัติแล้วลบไม่ได้');
+      return res.redirect(`/claims/${claim.claim_id}`);
+    }
+    await pool.execute('DELETE FROM claims WHERE claim_id = ? AND user_id = ? AND claim_status <> ?', [claim.claim_id, req.user.user_id, 'APPROVED']);
+    flash(req, 'ok', 'ลบคำขอแล้ว');
+    res.redirect('/my/claims');
+  } catch (e) { next(e); }
+});
+
 module.exports = router;

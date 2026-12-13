@@ -60,6 +60,11 @@
       </div>
       <% if (!reviewed) { %><p class="hint">ต้องกด “ตรวจสอบเพิ่มเติม” ก่อน จึงจะอนุมัติได้</p><% } %>
     <% } %>
+    <% if (!isOwner && claim.claim_status !== 'APPROVED') { %>
+      <div class="actions">
+        <form method="post" action="/claims/<%= claim.claim_id %>/delete" data-confirm="ลบคำขอนี้? ลบแล้วกู้คืนไม่ได้"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger-o" type="submit">ลบคำขอของฉัน</button></form>
+      </div>
+    <% } %>
   </section>
 </div>
 <%- include('partials/foot', { fab: false }) %>
